@@ -1,0 +1,80 @@
+import cv2
+import math
+
+cap = cv2.VideoCapture(0)
+
+face_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_default.xml')
+
+scan_y = 0
+direction = 1
+
+while True:
+    ret, frame = cap.read()
+
+    if not ret:
+        print("could not open webcam!")
+        break
+
+    frame = cv2.flip(frame, 1)
+
+    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+
+    faces = face_cascade.detectMultiScale(gray, scaleFactor=1.1, minNeighbors=5, minSize=(100, 100))
+
+    cv2.putText(frame, "FACE SCANNER", (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (255, 255, 255), 2)
+
+    scan_y += direction * 5
+
+    if scan_y >= frame.shape[0] - 10:
+        direction = -1
+
+    if scan_y <= 60:
+        direction = 1
+
+    cv2.line(frame, (0, scan_y), (frame.shape[1], scan_y), (0, 255, 255), 2)
+
+    for (x, y, w, h) in faces:
+        center_x = x + w // 2
+        center_y = y + h // 2
+
+        corner = 30
+        thickness = 3
+
+        cv2.line(frame, (x, y), (x + corner, y), (0, 255, 255), thickness)
+        cv2.line(frame, (x, y), (x, y + corner), (0, 255, 255), thickness)
+
+        cv2.line(frame, (x + w, y), (x + w - corner, y), (0, 255, 255), thickness)
+        cv2.line(frame, (x + w, y), (x + w, y + corner), (0, 255, 255), thickness)
+
+        cv2.line(frame, (x, y + h), (x + corner, y + h), (0, 255, 255), thickness)
+        cv2.line(frame, (x, y + h), (x, y + h - corner), (0, 255, 255), thickness)
+
+        cv2.line(frame, (x + w, y + h), (x + w - corner, y + h), (0, 255, 255), thickness)
+        cv2.line(frame, (x + w, y + h), (x + w, y + h - corner), (0, 255, 255), thickness)
+
+        cv2.circle(frame, (center_x, center_y), 8, (0, 255, 255), 2)
+        cv2.line(frame, (center_x - 20, center_y), (center_x + 20, center_y), (0, 255, 255), 1)
+        cv2.line(frame, (center_x, center_y - 20), (center_x, center_y + 20), (0, 255, 255), 1)
+
+        cv2.putText(frame, "target locked", (x, y - 15), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 255), 2)
+
+        cv2.putText(frame, f"X: {center_x}, Y: {center_y}", (x, y + h + 25), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1)
+
+        cv2.putText(frame, f"SIZE: {w}x{h}", (x, y + h + 45), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1)
+
+    cv2.putText(frame, f"FACES DETECTED: {len(faces)}", (20, frame.shape[0] - 20), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2)
+
+    cv2.imshow("Face Scanner", frame)
+
+    if cv2.waitKey(1) & 0xFF == ord('q'):
+        break
+
+cap.release()
+cv2.destroyAllWindows()
+
+
+
+
+
+
+
